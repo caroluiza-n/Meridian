@@ -29,6 +29,7 @@ Esta é a parte mais fácil de errar sem perceber: um sinal trocado ou graus no 
 - todo cálculo recebe `DateTimeOffset` e converte para UTC na entrada
 - conversão para o fuso do usuário acontece **só na UI**
 - **PROIBIDO** `DateTime.Now`, `DateTime.Today` ou `DateTimeKind.Local` no Core
+- exceção: quando a regra depende do **dia do calendário** do usuário (ex.: nome da fase da Lua), o Core recebe um `TimeZoneInfo` explícito só para definir os limites do dia; os instantes devolvidos continuam em UTC
 - a diferença entre TT e UT (ΔT) é documentada onde importar; se for ignorada, dizer isso e o erro aceito
 
 ## Regra 4: Convenções de coordenadas

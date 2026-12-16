@@ -1,0 +1,173 @@
+# 01: Fase da Lua
+
+Status: aprovada
+
+## O que faz
+
+Para um instante qualquer (por padrão, agora), o app mostra:
+
+- o nome da fase atual da Lua (ex.: "Waxing Crescent")
+- a porcentagem da Lua iluminada (ex.: "43%")
+- se a Lua está crescendo ou minguando
+- a idade da Lua: dias desde a última lua nova
+- data e hora da próxima lua nova e da próxima lua cheia, no fuso do usuário
+
+Nesta funcionalidade a localização não é usada: a fase da Lua é a mesma para todo o planeta no mesmo instante. Só o horário exibido muda com o fuso.
+
+## Conceito de astronomia
+
+**Por que a Lua tem fases.** A Lua não tem luz própria: metade dela está sempre iluminada pelo Sol. Conforme ela gira em torno da Terra, vemos uma parte maior ou menor dessa metade iluminada.
+
+- **Lua nova (*new moon*)**: a Lua está entre a Terra e o Sol. A face iluminada está virada para o outro lado e não a vemos.
+- **Quarto crescente (*first quarter*)**: a Lua andou um quarto da volta; vemos metade do disco iluminado, à tarde e no começo da noite.
+- **Lua cheia (*full moon*)**: a Terra está entre o Sol e a Lua; vemos a face iluminada inteira, a noite toda.
+- **Quarto minguante (*last quarter*)**: metade iluminada de novo, mas o outro lado, visível na madrugada.
+
+Entre essas quatro fases principais há as intermediárias: crescente (*crescent*, menos da metade iluminada) e gibosa (*gibbous*, mais da metade). "Crescente" e "minguante" no sentido de crescendo (*waxing*) ou diminuindo (*waning*).
+
+**Mês sinódico (*synodic month*).** É o tempo de uma lua nova até a seguinte: em média 29,53 dias. É mais longo que a volta da Lua em torno da Terra (27,3 dias) porque, enquanto isso, a Terra também andou em volta do Sol, e a Lua precisa andar um pouco mais para voltar à mesma posição em relação ao Sol.
+
+**Por que não basta dividir por 29,53.** A órbita da Lua é uma elipse e sofre a influência do Sol, então a duração real de cada mês varia entre cerca de 29,2 e 29,8 dias. Contar a partir de uma lua nova conhecida usando só a média erra o horário das fases em até cerca de 14 horas. Por isso usamos o método do Meeus, que aplica correções a essa média.
+
+**Data juliana (*Julian Date*).** Astrônomos contam o tempo como um número contínuo de dias desde 1º de janeiro de 4713 a.C., ao meio-dia. Isso elimina meses, anos bissextos e fusos dos cálculos: a diferença entre duas datas vira uma subtração simples. Exemplo: 1º de janeiro de 2000 ao meio-dia UTC é o dia juliano 2451545,0.
+
+## Algoritmo e fonte
+
+| Parte | Método | Fonte |
+| --- | --- | --- |
+| Data juliana | conversão de data gregoriana para JD | Meeus, *Astronomical Algorithms*, 2ª ed., cap. 7 |
+| Instantes das fases principais (nova, quartos, cheia) | fase média + correções periódicas | Meeus, cap. 49 |
+| Fração iluminada | método de menor precisão, com os ângulos D, M e M′ | Meeus, cap. 48 (eq. 48.4 e 48.1) |
+| Crescendo ou minguando | posição no ciclo entre a lua nova anterior e a próxima | derivado do cap. 49 |
+
+**Precisão esperada:**
+
+- instantes das fases: erro menor que **2 minutos** entre 1900 e 2100. O método do Meeus é mais preciso que isso; a maior parte do erro vem de ignorar ΔT (ver abaixo)
+- fração iluminada: erro menor que **1 ponto percentual**
+- a UI mostra horários em minutos e a fração em porcentagem inteira, coerente com essa precisão
+
+**ΔT (diferença entre Tempo Terrestre e UTC).** O cap. 49 devolve instantes em Tempo Dinâmico (TT), um tempo uniforme usado em cálculos astronômicos. Ele está cerca de 69 segundos à frente do UTC hoje, porque a rotação da Terra é irregular e ficou mais lenta. Nesta funcionalidade **ignoramos o ΔT** e tratamos TT como UTC: o erro fica em torno de 1 minuto entre 1950 e 2050, abaixo da precisão exibida. Quando a precisão importar mais (nascer e pôr, funcionalidades 3 e 4), adicionamos o ΔT.
+
+## Entradas e saídas
+
+**Entrada:** um `DateTimeOffset` (convertido para UTC na entrada).
+
+**Saída** (nomes provisórios):
+
+```text
+JulianDate                 Time/JulianDate.cs          a partir de DateTimeOffset e de volta
+MoonPhaseCalculator        Moon/MoonPhaseCalculator.cs
+  Calculate(instant, timeZone)  ->  MoonPhaseInfo   (timeZone só define o dia do calendário)
+  NextPhase(instant, MoonPhaseKind) -> DateTimeOffset   (nova, quarto crescente, cheia, quarto minguante)
+
+MoonPhaseInfo (record)
+  Instant              DateTimeOffset  instante consultado (UTC)
+  Phase                MoonPhaseName   uma das 8 fases
+  IlluminatedFraction  double          0 a 1
+  IsWaxing             bool
+  AgeDays              double          dias desde a última lua nova
+  PreviousNewMoon      DateTimeOffset  UTC
+  NextNewMoon          DateTimeOffset  UTC
+  NextFullMoon         DateTimeOffset  UTC
+```
+
+Não há caso "sem resposta": sempre existe uma fase e sempre existe uma próxima lua nova e cheia.
+
+## Decisão: nome da fase principal no dia em que ela acontece
+
+As quatro fases principais são **instantes**, não períodos (a lua cheia acontece, por exemplo, às 17:54 UTC). Decidido em 16/12/2026 (opção A, convenção do USNO):
+
+- se o instante de uma fase principal cai no **mesmo dia do calendário do usuário** que a consulta, o nome é o da fase principal ("New Moon", "First Quarter", "Full Moon", "Last Quarter")
+- nos outros dias, o nome é o da fase intermediária, definida pelas fases principais anteriores e seguintes:
+
+| Entre | Nome |
+| --- | --- |
+| lua nova e quarto crescente | Waxing Crescent |
+| quarto crescente e lua cheia | Waxing Gibbous |
+| lua cheia e quarto minguante | Waning Gibbous |
+| quarto minguante e lua nova | Waning Crescent |
+
+Exemplos do USNO: no dia 25/01/2024 (lua cheia às 17:54 UTC) o nome é "Full Moon"; no dia 18/01/2024 (quarto crescente às 03:52 UTC) o USNO devolve "Waxing Gibbous" porque usa a fase do fim do dia. **Nós mostramos "First Quarter" nesse dia**, que é a regra acima, mais simples de explicar.
+
+Para saber qual é "o dia", o Core recebe o fuso do usuário (`TimeZoneInfo`). Ele só é usado para definir os limites do dia; nenhum horário é devolvido convertido. Essa exceção está registrada na Regra 3 de [04-calculos-astronomicos.md](../../.agents/rules/04-calculos-astronomicos.md).
+
+Opção descartada: dividir o ciclo em 8 fatias iguais (cerca de 3,7 dias cada), que faria o app dizer "Full Moon" por 3 a 4 dias.
+
+## Critérios de aceite
+
+- [ ] `JulianDate` converte `DateTimeOffset` para data juliana e de volta, batendo com todos os valores da tabela de referência
+- [ ] os instantes de lua nova, quarto crescente, lua cheia e quarto minguante batem com o USNO dentro de 2 minutos, para todos os casos da tabela
+- [ ] a fração iluminada é menor que 1% na lua nova, maior que 99% na lua cheia e fica entre 45% e 55% nos quartos
+- [ ] `IsWaxing` é verdadeiro entre a lua nova e a cheia e falso entre a cheia e a lua nova seguinte
+- [ ] a consulta feita no instante exato de uma lua nova devolve a lua nova **seguinte** como `NextNewMoon`
+- [ ] a virada de ano e o 29 de fevereiro funcionam
+- [ ] o nome da fase segue a regra da seção "Decisão" e bate com todos os casos da tabela "Nome da fase", inclusive os que mudam com o fuso
+- [ ] a página inicial mostra fase, porcentagem, idade e as próximas lua nova e cheia no fuso do navegador, conferida no navegador
+- [ ] `dotnet build` com 0 avisos e `dotnet test` verde
+
+## Valores de referência para testes
+
+Consultados na API do USNO (Astronomical Applications Department, U.S. Naval Observatory) em 16/12/2026. Os horários do USNO estão em UT e arredondados para o minuto.
+
+### Data juliana
+
+| Instante (UTC) | JD esperado | Tolerância | Fonte |
+| --- | --- | --- | --- |
+| 2000-01-01 12:00 | 2451545.0 | 1e-6 | USNO; época J2000 (IAU) |
+| 1957-10-04 19:26:24 | 2436116.31 | 1e-6 | USNO; Meeus, Exemplo 7.a (lançamento do Sputnik 1) |
+| 1987-06-19 12:00 | 2446966.0 | 1e-6 | USNO; Meeus, tabela do cap. 7 |
+| 1900-01-01 00:00 | 2415020.5 | 1e-6 | USNO |
+| 1600-12-31 00:00 | 2305812.5 | 1e-6 | USNO; Meeus, tabela do cap. 7 (ano bissexto secular) |
+
+### Instantes das fases (tolerância: 2 minutos)
+
+| Fase | Instante esperado (UTC) | Observação |
+| --- | --- | --- |
+| Lua nova | 1977-02-18 03:37 | Meeus, Exemplo 49.a (3h37m42s TT); USNO |
+| Lua nova | 2000-01-06 18:14 | USNO |
+| Lua nova | 2024-01-11 11:57 | USNO |
+| Quarto crescente | 2024-01-18 03:52 | USNO |
+| Lua cheia | 2024-01-25 17:54 | USNO |
+| Quarto minguante | 2024-02-02 23:18 | USNO |
+| Lua nova | 2024-12-30 22:27 | USNO; virada de ano |
+| Lua cheia | 2025-01-13 22:27 | USNO; primeira do ano seguinte |
+| Lua nova | 2026-12-09 00:52 | USNO |
+| Quarto crescente | 2026-12-17 05:42 | USNO |
+| Lua cheia | 2026-12-24 01:28 | USNO |
+
+### Cenários de consulta
+
+| Consulta (UTC) | Esperado | Por quê |
+| --- | --- | --- |
+| 2024-02-29 12:00 | próxima nova 2024-03-10 09:00; próxima cheia 2024-03-25 07:00; minguando (a cheia foi em 24/02) | ano bissexto |
+| 2024-12-31 12:00 | anterior nova 2024-12-30 22:27; próxima cheia 2025-01-13 22:27; crescendo | virada de ano |
+| 2024-01-11 11:57 (instante da lua nova) | próxima nova é a de 2024-02-09 22:59 | não devolver o próprio instante |
+| 2024-01-25 17:54 | fração maior que 0,99; deixa de crescer | lua cheia |
+
+### Nome da fase
+
+| Consulta | Fuso | Nome esperado | Por quê |
+| --- | --- | --- | --- |
+| 2024-01-25 08:00 UTC | UTC | Full Moon | cheia às 17:54 do mesmo dia |
+| 2024-01-18 20:00 UTC | UTC | First Quarter | quarto crescente às 03:52 do mesmo dia |
+| 2024-01-20 12:00 UTC | UTC | Waxing Gibbous | entre o quarto crescente e a cheia |
+| 2024-01-14 12:00 UTC | UTC | Waxing Crescent | entre a nova (11/01) e o quarto crescente (18/01) |
+| 2024-01-29 12:00 UTC | UTC | Waning Gibbous | entre a cheia (25/01) e o quarto minguante (02/02) |
+| 2024-02-06 12:00 UTC | UTC | Waning Crescent | entre o quarto minguante (02/02) e a nova (09/02) |
+| 2026-12-23 23:00 UTC | America/Sao_Paulo | Full Moon | a cheia de 24/12 01:28 UTC é 23/12 22:28 em São Paulo |
+| 2026-12-23 23:00 UTC | UTC | Waxing Gibbous | o mesmo instante, mas em UTC ainda é dia 23 e a cheia é no dia 24 |
+| 2026-12-24 12:00 UTC | America/Sao_Paulo | Waning Gibbous | em São Paulo a cheia foi no dia anterior |
+| 2026-12-24 12:00 UTC | UTC | Full Moon | em UTC a cheia é no dia 24 |
+
+## Fora do escopo
+
+- nascer e pôr da Lua, e onde ela está no céu (funcionalidade 4)
+- localização do observador (funcionalidade 2)
+- imagem realista da Lua; nesta funcionalidade basta um desenho simples ou um ícone por fase
+- eclipses, superlua e lua azul
+- explicação por IA (fase 3 do roadmap)
+- ΔT (ver "Algoritmo e fonte")
+
+## Notas da implementação
+
+Preencher ao final.

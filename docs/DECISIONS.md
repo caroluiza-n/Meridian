@@ -32,3 +32,8 @@ Motivo: projeto pessoal, separado da conta de trabalho.
 
 `feature/<nome>` sai da `develop`, volta para a `develop` quando pronta, e a `develop` vai para a `main` quando houver uma versão estável.
 Motivo: manter a `main` sempre estável e trabalhar uma funcionalidade por branch. Detalhes em [01-idioma-e-git.md](../.agents/rules/01-idioma-e-git.md).
+
+## 2026-12-16: Nome da fase principal da Lua só no dia em que ela acontece
+
+"Full Moon", "New Moon" e os quartos aparecem só no dia do calendário do usuário em que o instante cai; nos outros dias, a fase intermediária.
+Motivo: é fiel ao que se vê no céu e segue a convenção do USNO. Exige que o Core receba o fuso para definir o dia (exceção na Regra 3 de [04-calculos-astronomicos.md](../.agents/rules/04-calculos-astronomicos.md)). Detalhes em [01-moon-phase.md](specs/01-moon-phase.md).
