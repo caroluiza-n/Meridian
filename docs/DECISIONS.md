@@ -27,3 +27,8 @@ Motivo: o repositório público é vitrine de portfólio; o material de processo
 
 `caroluiza-n/Meridian`, via alias SSH `github.com-pessoal` e e-mail pessoal configurado localmente.
 Motivo: projeto pessoal, separado da conta de trabalho.
+
+## 2026-12-15: Fluxo de branches main, develop e feature
+
+`feature/<nome>` sai da `develop`, volta para a `develop` quando pronta, e a `develop` vai para a `main` quando houver uma versão estável.
+Motivo: manter a `main` sempre estável e trabalhar uma funcionalidade por branch. Detalhes em [01-idioma-e-git.md](../.agents/rules/01-idioma-e-git.md).

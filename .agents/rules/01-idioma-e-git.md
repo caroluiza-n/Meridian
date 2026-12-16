@@ -67,4 +67,17 @@ Autorização vale só para o que foi pedido, não para as próximas vezes.
 - remoto: `git@github.com-pessoal:caroluiza-n/Meridian.git` (alias SSH com a chave pessoal)
 - `user.email` é configurado **localmente** no repositório com o e-mail pessoal
 - **nunca** usar a conta de trabalho (`carolinenunes-pathbit`), o host SSH `github.com` padrão ou o `gh` logado nela para este projeto
-- branch principal: `main`
+
+## Branches
+
+```text
+main  ◄──  develop  ◄──  feature/<nome>
+```
+
+- `main`: versão estável, publicada; só recebe merge da `develop`
+- `develop`: integração; recebe as features prontas
+- `feature/<nome>`: uma por funcionalidade do roadmap, criada a partir da `develop` (ex.: `feature/moon-phase`); nome em inglês e kebab-case
+- correções avulsas: `fix/<nome>`, também a partir da `develop`
+- **nunca** commitar direto na `main`; na `develop`, só mudanças de regras e documentação
+- feature só volta para a `develop` quando estiver pronta pela definição de pronto ([02-forma-de-trabalhar.md](02-forma-de-trabalhar.md), Regra 6)
+- merge em `develop` ou `main` só com pedido explícito da usuária
