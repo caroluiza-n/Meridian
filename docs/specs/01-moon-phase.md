@@ -1,6 +1,6 @@
 # 01: Fase da Lua
 
-Status: aprovada
+Status: implementada
 
 ## O que faz
 
@@ -97,16 +97,16 @@ Opção descartada: dividir o ciclo em 8 fatias iguais (cerca de 3,7 dias cada),
 
 ## Critérios de aceite
 
-- [ ] `JulianDate` converte `DateTimeOffset` para data juliana e de volta, batendo com todos os valores da tabela de referência
-- [ ] os instantes de lua nova, quarto crescente, lua cheia e quarto minguante batem com o USNO dentro de 1 minuto, para todos os casos da tabela
-- [ ] o ΔT bate com os valores medidos publicados pela NASA (1970 a 2005) dentro de 1 segundo e não salta nas trocas de polinômio
-- [ ] a fração iluminada é menor que 1% na lua nova, maior que 99% na lua cheia e fica entre 45% e 55% nos quartos
-- [ ] `IsWaxing` é verdadeiro entre a lua nova e a cheia e falso entre a cheia e a lua nova seguinte
-- [ ] a consulta feita no instante exato de uma lua nova devolve a lua nova **seguinte** como `NextNewMoon`
-- [ ] a virada de ano e o 29 de fevereiro funcionam
-- [ ] o nome da fase segue a regra da seção "Decisão" e bate com todos os casos da tabela "Nome da fase", inclusive os que mudam com o fuso
-- [ ] a página inicial mostra fase, porcentagem, idade e as próximas lua nova e cheia no fuso do navegador, conferida no navegador
-- [ ] `dotnet build` com 0 avisos e `dotnet test` verde
+- [x] `JulianDate` converte `DateTimeOffset` para data juliana e de volta, batendo com todos os valores da tabela de referência
+- [x] os instantes de lua nova, quarto crescente, lua cheia e quarto minguante batem com o USNO dentro de 1 minuto, para todos os casos da tabela
+- [x] o ΔT bate com os valores medidos publicados pela NASA (1970 a 2005) dentro de 1 segundo e não salta nas trocas de polinômio
+- [x] a fração iluminada é menor que 1% na lua nova, maior que 99% na lua cheia e fica entre 45% e 55% nos quartos
+- [x] `IsWaxing` é verdadeiro entre a lua nova e a cheia e falso entre a cheia e a lua nova seguinte
+- [x] a consulta feita no instante exato de uma lua nova devolve a lua nova **seguinte** como `NextNewMoon`
+- [x] a virada de ano e o 29 de fevereiro funcionam
+- [x] o nome da fase segue a regra da seção "Decisão" e bate com todos os casos da tabela "Nome da fase", inclusive os que mudam com o fuso
+- [x] a página inicial mostra fase, porcentagem, idade e as próximas lua nova e cheia no fuso do navegador, conferida no navegador
+- [x] `dotnet build` com 0 avisos e `dotnet test` verde
 
 ## Valores de referência para testes
 
@@ -194,6 +194,15 @@ Consultados na API do USNO (Astronomical Applications Department, U.S. Naval Obs
 - `MoonPhaseInstants.At` recebe o número **inteiro** da lunação e soma a fração da fase internamente, em vez do "k" fracionário do livro, para evitar chamadas com fração errada.
 - Conferência no dia: para 16/12/2026 12:00 UTC o Meridian calcula 42,7% iluminada; o USNO publica 43% para o dia.
 
-### Interface
+### Interface (16/12/2026)
 
-Preencher ao terminar a tela.
+- página inicial "Tonight's Moon", com visual inspirado em um mockup de app (vidro fosco, títulos serifados, cards arredondados); a foto da Lua aparece inteira, com as informações num card logo abaixo e paleta "noite e luar": azul-noite profundo, vidro fosco e destaque dourado-prateado
+- a Lua é uma **foto real**: mosaico da face visível feito pela sonda LRO (*Lunar Reconnaissance Orbiter*), "Moon LROC WAC Nearside Mosaic" do USGS, crédito NASA/Goddard Space Flight Center/Arizona State University, domínio público. O arquivo em `wwwroot/images/moon-lro-nearside.jpg` foi reduzido para 960 px (JPEG, ~140 KB)
+- a fase é desenhada sobre a foto com uma máscara SVG (`Components/Moon/MoonDiskGeometry.cs`): o lado iluminado fica entre a borda do disco e o terminador, que é meia elipse de semieixo horizontal `r·|2k − 1|` (k = fração iluminada); o lado noturno aparece bem escuro, como a luz cinérea (*earthshine*). É só apresentação: a fração e o sentido vêm do Core
+- blocos da tela (`Components/Moon/`): `MoonHero` (foto, nome da fase, % iluminada e uma frase explicando a fase), `MoonStats` (iluminada, idade, crescendo ou minguando, contagem até a cheia), `MoonCycleTrack` (barra do ciclo de lua nova a lua nova com os quartos e a cheia marcados) e `UpcomingPhases` (as próximas quatro fases principais com miniatura, data e contagem regressiva)
+- as posições na barra do ciclo usam propriedades CSS customizadas no atributo `style` (`--position`, `--progress`), porque dependem dos dados; cores e espaçamentos continuam nos tokens
+- o fuso vem do navegador (`Intl.DateTimeFormat`), por JS interop isolado em `Integrations/Browser/`, atrás da interface `IUserTimeZoneProvider` do Core; se não for possível ler, usa UTC e a tela mostra o fuso usado
+- o "agora" vem de `TimeProvider`, injetado, para permitir testes no futuro
+- a Lua é desenhada como se vê do hemisfério norte, e a tela diz isso; no hemisfério sul ela aparece espelhada (registrado como ideia no roadmap)
+- tokens `--meridian-*` em `wwwroot/app.css`; barra lateral do template trocada por um cabeçalho simples; páginas de exemplo (Counter, Weather) e `NavMenu` removidos
+- conferido no navegador em 16/12/2026, em desktop (800 px) e celular (375 px, sem rolagem horizontal): Waxing Crescent, 47%, 7,8 dias; quarto crescente 17/12 02:42, cheia 23/12 22:28, quarto minguante 30/12 15:59, nova 07/01 17:24, em São Paulo. Na primeira versão, conferida contra o USNO, a cheia e a nova deram os mesmos instantes (24/12 01:28 UTC e 07/01 20:24 UTC)

@@ -8,7 +8,7 @@ Legenda: ⬜ não iniciada · 🔄 em andamento · ✅ pronta
 
 | # | Funcionalidade | Conceitos que se aprende | Status |
 | --- | --- | --- | --- |
-| 1 | Fase da Lua (nome da fase, % iluminada, próximas lua nova e cheia) | data juliana, mês sinódico | 🔄 |
+| 1 | Fase da Lua (nome da fase, % iluminada, próximas lua nova e cheia) | data juliana, mês sinódico | ✅ |
 | 2 | Localização do observador (navegador ou cidade escolhida) | latitude, longitude, fuso horário | ⬜ |
 | 3 | Sol: nascer, pôr e crepúsculos (civil, náutico, astronômico) | horizonte, refração, por que a noite "escura" começa depois do pôr do sol | ⬜ |
 | 4 | Lua: nascer, pôr e posição no céu | coordenadas equatoriais e horizontais, tempo sideral | ⬜ |
@@ -39,6 +39,7 @@ Legenda: ⬜ não iniciada · 🔄 em andamento · ✅ pronta
 ## Ideias (fora do escopo por enquanto)
 
 - modo visão noturna em vermelho
+- desenho da Lua orientado pelo hemisfério do usuário (do hemisfério sul a parte iluminada aparece espelhada)
 - mapa do céu interativo (canvas)
 - notificações de eventos
 - versão mobile com MAUI reaproveitando o `Meridian.Core`
