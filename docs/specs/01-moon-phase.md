@@ -39,14 +39,16 @@ Entre essas quatro fases principais há as intermediárias: crescente (*crescent
 | Instantes das fases principais (nova, quartos, cheia) | fase média + correções periódicas | Meeus, cap. 49 |
 | Fração iluminada | método de menor precisão, com os ângulos D, M e M′ | Meeus, cap. 48 (eq. 48.4 e 48.1) |
 | Crescendo ou minguando | posição no ciclo entre a lua nova anterior e a próxima | derivado do cap. 49 |
+| ΔT (conversão de TT para UTC) | polinômios por período | Espenak e Meeus, *Five Millennium Canon of Solar Eclipses*, publicado pela NASA em "Polynomial Expressions for Delta T" |
 
 **Precisão esperada:**
 
-- instantes das fases: erro menor que **2 minutos** entre 1900 e 2100. O método do Meeus é mais preciso que isso; a maior parte do erro vem de ignorar ΔT (ver abaixo)
+- instantes das fases: erro menor que **1 minuto** entre 1900 e 2150
 - fração iluminada: erro menor que **1 ponto percentual**
+- período suportado: **1900 a 2150**, limitado pelo ΔT; fora dele o cálculo lança `ArgumentOutOfRangeException`
 - a UI mostra horários em minutos e a fração em porcentagem inteira, coerente com essa precisão
 
-**ΔT (diferença entre Tempo Terrestre e UTC).** O cap. 49 devolve instantes em Tempo Dinâmico (TT), um tempo uniforme usado em cálculos astronômicos. Ele está cerca de 69 segundos à frente do UTC hoje, porque a rotação da Terra é irregular e ficou mais lenta. Nesta funcionalidade **ignoramos o ΔT** e tratamos TT como UTC: o erro fica em torno de 1 minuto entre 1950 e 2050, abaixo da precisão exibida. Quando a precisão importar mais (nascer e pôr, funcionalidades 3 e 4), adicionamos o ΔT.
+**ΔT (diferença entre Tempo Terrestre e UTC).** O cap. 49 devolve instantes em Tempo Terrestre (TT), um tempo uniforme usado em cálculos astronômicos. Ele está cerca de 69 segundos à frente do UTC hoje, porque a rotação da Terra é irregular e ficou mais lenta. Subtraímos o ΔT do resultado para obter UTC (e somamos ao calcular a fração iluminada). Os valores depois de 2005 são previsões feitas em 2004: para 2024 dão cerca de 74 s, contra cerca de 69 s medidos, uma diferença bem abaixo do minuto exibido.
 
 ## Entradas e saídas
 
@@ -96,7 +98,8 @@ Opção descartada: dividir o ciclo em 8 fatias iguais (cerca de 3,7 dias cada),
 ## Critérios de aceite
 
 - [ ] `JulianDate` converte `DateTimeOffset` para data juliana e de volta, batendo com todos os valores da tabela de referência
-- [ ] os instantes de lua nova, quarto crescente, lua cheia e quarto minguante batem com o USNO dentro de 2 minutos, para todos os casos da tabela
+- [ ] os instantes de lua nova, quarto crescente, lua cheia e quarto minguante batem com o USNO dentro de 1 minuto, para todos os casos da tabela
+- [ ] o ΔT bate com os valores medidos publicados pela NASA (1970 a 2005) dentro de 1 segundo e não salta nas trocas de polinômio
 - [ ] a fração iluminada é menor que 1% na lua nova, maior que 99% na lua cheia e fica entre 45% e 55% nos quartos
 - [ ] `IsWaxing` é verdadeiro entre a lua nova e a cheia e falso entre a cheia e a lua nova seguinte
 - [ ] a consulta feita no instante exato de uma lua nova devolve a lua nova **seguinte** como `NextNewMoon`
@@ -119,7 +122,7 @@ Consultados na API do USNO (Astronomical Applications Department, U.S. Naval Obs
 | 1900-01-01 00:00 | 2415020.5 | 1e-6 | USNO |
 | 1600-12-31 00:00 | 2305812.5 | 1e-6 | USNO; Meeus, tabela do cap. 7 (ano bissexto secular) |
 
-### Instantes das fases (tolerância: 2 minutos)
+### Instantes das fases (tolerância: 1 minuto)
 
 | Fase | Instante esperado (UTC) | Observação |
 | --- | --- | --- |
@@ -166,8 +169,31 @@ Consultados na API do USNO (Astronomical Applications Department, U.S. Naval Obs
 - imagem realista da Lua; nesta funcionalidade basta um desenho simples ou um ícone por fase
 - eclipses, superlua e lua azul
 - explicação por IA (fase 3 do roadmap)
-- ΔT (ver "Algoritmo e fonte")
+- datas antes de 1900 ou depois de 2150 (fora do período do ΔT implementado)
 
 ## Notas da implementação
 
-Preencher ao final.
+### Core (16/12/2026)
+
+- **ΔT entrou nesta funcionalidade**, ao contrário do plano inicial. Sem ele, todas as fases saíam de 42 a 111 segundos atrasadas em relação ao USNO, muito perto do limite de 2 minutos. Com ele, a diferença ficou entre -18 e +35 segundos, dentro do arredondamento do USNO para o minuto, e a tolerância dos testes caiu para 1 minuto.
+
+| Fase | USNO | Sem ΔT | Com ΔT |
+| --- | --- | --- | --- |
+| Lua nova 1977-02-18 | 03:37 | +42 s | -6 s |
+| Lua nova 2000-01-06 | 18:14 | +46 s | -18 s |
+| Lua nova 2024-01-11 | 11:57 | +92 s | +18 s |
+| Quarto crescente 2024-01-18 | 03:52 | +106 s | +33 s |
+| Lua cheia 2024-01-25 | 17:54 | +70 s | -4 s |
+| Quarto minguante 2024-02-02 | 23:18 | +72 s | -2 s |
+| Lua nova 2024-12-30 | 22:27 | +60 s | -14 s |
+| Lua cheia 2025-01-13 | 22:27 | +65 s | -9 s |
+| Lua nova 2026-12-09 | 00:52 | +61 s | -14 s |
+| Quarto crescente 2026-12-17 | 05:42 | +111 s | +35 s |
+| Lua cheia 2026-12-24 | 01:28 | +84 s | +8 s |
+
+- `MoonPhaseInstants.At` recebe o número **inteiro** da lunação e soma a fração da fase internamente, em vez do "k" fracionário do livro, para evitar chamadas com fração errada.
+- Conferência no dia: para 16/12/2026 12:00 UTC o Meridian calcula 42,7% iluminada; o USNO publica 43% para o dia.
+
+### Interface
+
+Preencher ao terminar a tela.
