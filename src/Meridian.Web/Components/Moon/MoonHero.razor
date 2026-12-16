@@ -1,0 +1,28 @@
+@using Meridian.Core.Moon
+
+<section class="moon-hero" aria-labelledby="moon-hero-title">
+    <div class="moon-hero__disk">
+        <MoonDisk IlluminatedFraction="Info.IlluminatedFraction"
+                  IsWaxing="Info.IsWaxing"
+                  Label="@($"The Moon tonight, {MoonPhaseDisplay.Percent(Info.IlluminatedFraction)} illuminated")"
+                  Glow="true" />
+    </div>
+
+    <div class="moon-hero__card glass">
+        <p class="moon-hero__eyebrow">Tonight · @MoonPhaseDisplay.LongDate(Info.Instant, TimeZone)</p>
+        <h1 id="moon-hero-title" class="moon-hero__title">@MoonPhaseDisplay.Name(Info.Phase)</h1>
+        <p class="moon-hero__lede">
+            <span class="moon-hero__percent">@MoonPhaseDisplay.Percent(Info.IlluminatedFraction)</span> of the disk is lit
+            and it is <strong>@MoonPhaseDisplay.Trend(Info.IsWaxing).ToLowerInvariant()</strong>.
+        </p>
+        <p class="moon-hero__explanation">@MoonPhaseDisplay.Explanation(Info.Phase)</p>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public required MoonPhaseInfo Info { get; set; }
+
+    [Parameter, EditorRequired]
+    public required TimeZoneInfo TimeZone { get; set; }
+}

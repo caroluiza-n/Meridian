@@ -1,0 +1,48 @@
+.upcoming__title {
+    margin: 0 0 var(--meridian-space-md);
+    font-family: var(--meridian-font-display);
+    font-size: 1.375rem;
+    font-weight: 500;
+}
+
+.upcoming__list {
+    display: grid;
+    gap: var(--meridian-space-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.upcoming__item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--meridian-space-md);
+    padding: var(--meridian-space-sm) var(--meridian-space-md);
+}
+
+.upcoming__disk {
+    width: 3.5rem;
+}
+
+.upcoming__text h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.upcoming__text p {
+    margin: 0;
+    color: var(--meridian-text-muted);
+    font-size: 0.875rem;
+}
+
+.upcoming__countdown {
+    margin: 0;
+    padding: var(--meridian-space-xs) var(--meridian-space-sm);
+    border-radius: var(--meridian-radius-pill);
+    background-color: var(--meridian-moonlight-soft);
+    color: var(--meridian-moonlight);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}

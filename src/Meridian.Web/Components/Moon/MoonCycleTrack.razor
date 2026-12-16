@@ -1,0 +1,57 @@
+@using System.Globalization
+@using Meridian.Core.Moon
+
+<section class="moon-cycle glass" aria-labelledby="moon-cycle-title">
+    <div class="moon-cycle__header">
+        <h2 id="moon-cycle-title">This lunar cycle</h2>
+        <p>Day @MoonPhaseDisplay.Days(Info.AgeDays) of @MoonPhaseDisplay.Days(CycleDays)</p>
+    </div>
+
+    <div class="moon-cycle__track" role="progressbar"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="@((int)Math.Round(Progress * 100))"
+         aria-label="Progress through the current lunar cycle">
+        <div class="moon-cycle__fill" style="--progress: @Css(Progress)"></div>
+        @foreach (var phase in PhasesInCycle)
+        {
+            <span class="moon-cycle__marker" style="--position: @Css(Position(phase.Instant))"
+                  title="@MoonPhaseDisplay.Name(phase.Kind)"></span>
+        }
+        <span class="moon-cycle__now" style="--position: @Css(Progress)"></span>
+    </div>
+
+    <ol class="moon-cycle__labels">
+        <li style="--position: 0">New</li>
+        @foreach (var phase in PhasesInCycle)
+        {
+            <li style="--position: @Css(Position(phase.Instant))">@ShortName(phase.Kind)</li>
+        }
+        <li style="--position: 1">New</li>
+    </ol>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public required MoonPhaseInfo Info { get; set; }
+
+    /// <summary>First Quarter, Full Moon and Last Quarter of the current cycle.</summary>
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<PrincipalPhase> PhasesInCycle { get; set; }
+
+    private double CycleDays => (Info.NextNewMoon - Info.PreviousNewMoon).TotalDays;
+
+    private double Progress => Position(Info.Instant);
+
+    // Where an instant falls between the previous and the next New Moon, from 0 to 1.
+    private double Position(DateTimeOffset instant) =>
+        Math.Clamp((instant - Info.PreviousNewMoon).TotalDays / CycleDays, 0, 1);
+
+    private static string Css(double value) => value.ToString("0.####", CultureInfo.InvariantCulture);
+
+    private static string ShortName(MoonPhaseKind kind) => kind switch
+    {
+        MoonPhaseKind.FirstQuarter => "1st Q",
+        MoonPhaseKind.FullMoon => "Full",
+        MoonPhaseKind.LastQuarter => "Last Q",
+        _ => "New",
+    };
+}

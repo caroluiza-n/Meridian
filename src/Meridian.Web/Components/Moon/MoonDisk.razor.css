@@ -1,0 +1,14 @@
+.moon-disk {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.moon-disk__night {
+    opacity: 0.1;
+}
+
+.moon-disk--glow {
+    filter: drop-shadow(0 0 2.5rem var(--meridian-moonlight-glow));
+}

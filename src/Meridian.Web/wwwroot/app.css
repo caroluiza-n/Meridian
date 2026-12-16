@@ -1,9 +1,56 @@
+/* Meridian design tokens: the only place where colors, fonts and spacing are defined.
+   Palette "night and moonlight": a deep night blue base, frosted glass surfaces and a warm moonlight accent. */
+:root {
+    --meridian-background: #070b16;
+    --meridian-background-glow: #121a33;
+    --meridian-glass: rgba(22, 30, 54, 0.55);
+    --meridian-glass-highlight: rgba(255, 255, 255, 0.06);
+    --meridian-border: rgba(226, 232, 255, 0.12);
+    --meridian-track: rgba(226, 232, 255, 0.1);
+    --meridian-text: #e8ebf4;
+    --meridian-text-muted: #9ea8c3;
+    --meridian-moonlight: #f1e3b5;
+    --meridian-moonlight-soft: rgba(241, 227, 181, 0.14);
+    --meridian-moonlight-glow: rgba(241, 227, 181, 0.22);
+
+    --meridian-font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --meridian-font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+    --meridian-space-xs: 0.25rem;
+    --meridian-space-sm: 0.5rem;
+    --meridian-space-md: 1rem;
+    --meridian-space-lg: 1.5rem;
+    --meridian-space-xl: 3rem;
+    --meridian-radius: 20px;
+    --meridian-radius-pill: 999px;
+}
+
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: var(--meridian-font-body);
+    color: var(--meridian-text);
+    /* A single soft pool of moonlight at the top, fading into the night. */
+    background:
+        radial-gradient(ellipse 70% 45% at 50% 0%, var(--meridian-background-glow), transparent 70%),
+        var(--meridian-background);
+    background-attachment: fixed;
 }
 
 a, .btn-link {
-    color: #006bb7;
+    color: var(--meridian-moonlight);
+}
+
+/* Frosted glass panel, used for cards over the Moon photo and the night background. */
+.glass {
+    background: linear-gradient(180deg, var(--meridian-glass-highlight), transparent 40%), var(--meridian-glass);
+    border: 1px solid var(--meridian-border);
+    border-radius: var(--meridian-radius);
+    -webkit-backdrop-filter: blur(18px) saturate(120%);
+    backdrop-filter: blur(18px) saturate(120%);
+}
+
+:focus-visible {
+    outline: 2px solid var(--meridian-moonlight);
+    outline-offset: 2px;
 }
 
 .btn-primary {

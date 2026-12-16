@@ -1,0 +1,89 @@
+.moon-cycle {
+    padding: var(--meridian-space-lg);
+}
+
+.moon-cycle__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--meridian-space-md);
+    margin-bottom: var(--meridian-space-md);
+}
+
+.moon-cycle__header h2 {
+    margin: 0;
+    font-family: var(--meridian-font-display);
+    font-size: 1.375rem;
+    font-weight: 500;
+}
+
+.moon-cycle__header p {
+    margin: 0;
+    color: var(--meridian-text-muted);
+    font-size: 0.875rem;
+}
+
+/* Positions come from the --position custom property (0 to 1), set per element. */
+.moon-cycle__track {
+    position: relative;
+    height: 0.5rem;
+    margin: var(--meridian-space-sm) 0;
+    border-radius: var(--meridian-radius-pill);
+    background-color: var(--meridian-track);
+}
+
+.moon-cycle__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--progress) * 100%);
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--meridian-moonlight-soft), var(--meridian-moonlight));
+}
+
+.moon-cycle__marker,
+.moon-cycle__now {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--position) * 100%);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+}
+
+.moon-cycle__marker {
+    width: 0.5rem;
+    height: 0.5rem;
+    background-color: var(--meridian-background);
+    border: 2px solid var(--meridian-text-muted);
+}
+
+.moon-cycle__now {
+    width: 1.125rem;
+    height: 1.125rem;
+    background-color: var(--meridian-moonlight);
+    box-shadow: 0 0 0 4px var(--meridian-moonlight-glow);
+}
+
+.moon-cycle__labels {
+    position: relative;
+    height: 1.25rem;
+    margin: var(--meridian-space-sm) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.75rem;
+    color: var(--meridian-text-muted);
+}
+
+.moon-cycle__labels li {
+    position: absolute;
+    left: calc(var(--position) * 100%);
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+.moon-cycle__labels li:first-child {
+    transform: none;
+}
+
+.moon-cycle__labels li:last-child {
+    transform: translateX(-100%);
+}

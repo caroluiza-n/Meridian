@@ -1,7 +1,69 @@
 ﻿@page "/"
+@rendermode InteractiveServer
+@using Meridian.Core.Moon
+@using Meridian.Core.Time
+@using Meridian.Web.Components.Moon
+@inject IUserTimeZoneProvider TimeZoneProvider
+@inject TimeProvider Clock
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Meridian · Tonight's Moon</PageTitle>
 
-<h1>Hello, world!</h1>
+@if (_moon is null || _timeZone is null)
+{
+    <p class="loading" role="status">Looking up tonight's Moon…</p>
+}
+else
+{
+    <div class="moon-page">
+        <MoonHero Info="_moon" TimeZone="_timeZone" />
+        <MoonStats Info="_moon" />
+        <MoonCycleTrack Info="_moon" PhasesInCycle="_phasesInCycle" />
+        <UpcomingPhases Phases="_upcoming" TimeZone="_timeZone" Now="_moon.Instant" />
 
-Welcome to your new app.
+        <p class="moon-page__footnote">
+            Times in @_timeZone.Id. Moon photo: NASA/Goddard Space Flight Center/Arizona State University (Lunar Reconnaissance Orbiter),
+            drawn as seen from the Northern Hemisphere.
+        </p>
+    </div>
+}
+
+@code {
+    private static readonly MoonPhaseKind[] PrincipalKinds =
+        [MoonPhaseKind.NewMoon, MoonPhaseKind.FirstQuarter, MoonPhaseKind.FullMoon, MoonPhaseKind.LastQuarter];
+
+    private MoonPhaseInfo? _moon;
+    private TimeZoneInfo? _timeZone;
+    private IReadOnlyList<PrincipalPhase> _upcoming = [];
+    private IReadOnlyList<PrincipalPhase> _phasesInCycle = [];
+
+    // The browser time zone is only available once the page is interactive, not during prerendering.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        _timeZone = await TimeZoneProvider.GetTimeZoneAsync();
+        _moon = MoonPhaseCalculator.Calculate(Clock.GetUtcNow(), _timeZone);
+
+        _upcoming = PrincipalKinds
+            .Select(kind => NextPhase(kind, after: _moon.Instant))
+            .OrderBy(phase => phase.Instant)
+            .ToList();
+
+        // First Quarter, Full Moon and Last Quarter that follow the most recent New Moon.
+        _phasesInCycle = PrincipalKinds
+            .Where(kind => kind != MoonPhaseKind.NewMoon)
+            .Select(kind => NextPhase(kind, after: _moon.PreviousNewMoon))
+            .ToList();
+
+        StateHasChanged();
+    }
+
+    private static PrincipalPhase NextPhase(MoonPhaseKind kind, DateTimeOffset after)
+    {
+        var instant = MoonPhaseInstants.Next(after, kind);
+        return new PrincipalPhase(kind, instant, MoonIllumination.FractionAt(instant));
+    }
+}

@@ -1,0 +1,49 @@
+.moon-hero {
+    position: relative;
+    display: grid;
+    justify-items: center;
+}
+
+.moon-hero__disk {
+    width: min(72vw, 22rem);
+    margin-top: var(--meridian-space-lg);
+}
+
+/* The whole Moon stays visible; the card sits below it. */
+.moon-hero__card {
+    width: 100%;
+    margin-top: var(--meridian-space-xl);
+    padding: var(--meridian-space-lg);
+}
+
+.moon-hero__eyebrow {
+    margin: 0 0 var(--meridian-space-xs);
+    color: var(--meridian-moonlight);
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+}
+
+.moon-hero__title {
+    margin: 0 0 var(--meridian-space-sm);
+    font-family: var(--meridian-font-display);
+    font-size: clamp(2.25rem, 7vw, 3rem);
+    font-weight: 500;
+    line-height: 1.05;
+}
+
+.moon-hero__lede {
+    margin: 0 0 var(--meridian-space-sm);
+    font-size: 1.125rem;
+}
+
+.moon-hero__percent {
+    color: var(--meridian-moonlight);
+    font-weight: 600;
+}
+
+.moon-hero__explanation {
+    margin: 0;
+    max-width: 38rem;
+    color: var(--meridian-text-muted);
+    line-height: 1.5;
+}

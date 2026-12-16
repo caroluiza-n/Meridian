@@ -1,0 +1,34 @@
+@using Meridian.Core.Moon
+
+<section class="upcoming" aria-labelledby="upcoming-title">
+    <h2 id="upcoming-title" class="upcoming__title">Coming up</h2>
+
+    <ul class="upcoming__list">
+        @foreach (var phase in Phases)
+        {
+            <li class="upcoming__item glass">
+                <div class="upcoming__disk">
+                    <MoonDisk IlluminatedFraction="phase.IlluminatedFraction" IsWaxing="phase.IsWaxing"
+                              Label="@MoonPhaseDisplay.Name(phase.Kind)" />
+                </div>
+                <div class="upcoming__text">
+                    <h3>@MoonPhaseDisplay.Name(phase.Kind)</h3>
+                    <p>@MoonPhaseDisplay.LocalTime(phase.Instant, TimeZone)</p>
+                </div>
+                <p class="upcoming__countdown">@MoonPhaseDisplay.Countdown(Now, phase.Instant)</p>
+            </li>
+        }
+    </ul>
+</section>
+
+@code {
+    /// <summary>The next occurrence of each principal phase, in chronological order.</summary>
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<PrincipalPhase> Phases { get; set; }
+
+    [Parameter, EditorRequired]
+    public required TimeZoneInfo TimeZone { get; set; }
+
+    [Parameter, EditorRequired]
+    public DateTimeOffset Now { get; set; }
+}

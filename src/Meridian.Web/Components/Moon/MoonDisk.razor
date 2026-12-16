@@ -1,0 +1,45 @@
+@* The real Moon photo, dimmed on the night side and fully bright on the lit side. *@
+<svg class="moon-disk @(Glow ? "moon-disk--glow" : null)" viewBox="0 0 100 100" role="img" aria-label="@Label">
+    <defs>
+        <clipPath id="@($"{_id}-disk")">
+            <circle cx="50" cy="50" r="49.6" />
+        </clipPath>
+        <clipPath id="@($"{_id}-lit")">
+            <path d="@_litPath" />
+        </clipPath>
+    </defs>
+
+    <g clip-path="url(#@($"{_id}-disk"))">
+        @* Night side: the faint glow of earthshine. *@
+        <image class="moon-disk__night" href="images/moon-lro-nearside.jpg" width="100" height="100" />
+        @if (_litPath.Length > 0)
+        {
+            <image class="moon-disk__day" href="images/moon-lro-nearside.jpg" width="100" height="100"
+                   clip-path="url(#@($"{_id}-lit"))" />
+        }
+    </g>
+</svg>
+
+@code {
+    // Each disk needs its own clip-path ids, since several can be on the page.
+    private readonly string _id = $"moon-{Guid.NewGuid():N}";
+    private string _litPath = string.Empty;
+
+    /// <summary>Fraction of the disk that is lit, from 0 to 1.</summary>
+    [Parameter, EditorRequired]
+    public double IlluminatedFraction { get; set; }
+
+    [Parameter, EditorRequired]
+    public bool IsWaxing { get; set; }
+
+    /// <summary>Accessible description of the drawing.</summary>
+    [Parameter, EditorRequired]
+    public required string Label { get; set; }
+
+    /// <summary>Adds a soft moonlight halo, for the large hero drawing.</summary>
+    [Parameter]
+    public bool Glow { get; set; }
+
+    protected override void OnParametersSet() =>
+        _litPath = MoonDiskGeometry.LitPath(IlluminatedFraction, IsWaxing);
+}

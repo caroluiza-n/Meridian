@@ -1,0 +1,21 @@
+.moon-page {
+    display: grid;
+    gap: var(--meridian-space-lg);
+    max-width: 44rem;
+    margin: 0 auto;
+    padding-bottom: var(--meridian-space-xl);
+}
+
+.moon-page__footnote {
+    margin: 0;
+    color: var(--meridian-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.loading {
+    margin: var(--meridian-space-xl) auto;
+    color: var(--meridian-text-muted);
+    text-align: center;
+}

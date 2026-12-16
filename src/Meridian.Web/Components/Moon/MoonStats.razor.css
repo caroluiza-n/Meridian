@@ -1,0 +1,66 @@
+.moon-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0;
+    padding: var(--meridian-space-md) 0;
+}
+
+.moon-stats__item {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: var(--meridian-space-xs);
+    padding: 0 var(--meridian-space-sm);
+    text-align: center;
+}
+
+/* Thin dividers between items, as in the reference design. */
+.moon-stats__item + .moon-stats__item {
+    border-left: 1px solid var(--meridian-border);
+}
+
+.moon-stats__icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: var(--meridian-moonlight);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.moon-stats__icon-fill {
+    fill: var(--meridian-moonlight);
+    stroke: none;
+}
+
+.moon-stats dt {
+    display: grid;
+    justify-items: center;
+    gap: var(--meridian-space-xs);
+    font-weight: normal;
+    font-size: 0.8125rem;
+    color: var(--meridian-text-muted);
+}
+
+.moon-stats dd {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.moon-stats dd span {
+    font-weight: normal;
+    color: var(--meridian-text-muted);
+}
+
+@media (max-width: 480px) {
+    .moon-stats {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: var(--meridian-space-md);
+    }
+
+    .moon-stats__item:nth-child(3) {
+        border-left: none;
+    }
+}

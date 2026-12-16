@@ -37,3 +37,8 @@ dotnet run --project src/Meridian.Web
 ```bash
 dotnet test
 ```
+
+## Credits
+
+- Moon photo: "Moon LROC WAC Nearside Mosaic", NASA/Goddard Space Flight Center/Arizona State University (Lunar Reconnaissance Orbiter), public domain, via the [USGS](https://www.usgs.gov/). Resized for the web.
+- Astronomical algorithms: Jean Meeus, *Astronomical Algorithms*, 2nd ed.; ΔT polynomials by Espenak and Meeus (NASA).

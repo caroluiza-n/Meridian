@@ -1,0 +1,57 @@
+@using Meridian.Core.Moon
+
+<dl class="moon-stats glass" aria-label="Moon at a glance">
+    <div class="moon-stats__item">
+        <dt>
+            <svg class="moon-stats__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8" />
+                <path d="M12 4a8 8 0 0 1 0 16Z" class="moon-stats__icon-fill" />
+            </svg>
+            Illuminated
+        </dt>
+        <dd>@MoonPhaseDisplay.Percent(Info.IlluminatedFraction)</dd>
+    </div>
+
+    <div class="moon-stats__item">
+        <dt>
+            <svg class="moon-stats__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8" />
+                <path d="M12 7v5l3 2" />
+            </svg>
+            Moon age
+        </dt>
+        <dd>@MoonPhaseDisplay.Days(Info.AgeDays) <span>days</span></dd>
+    </div>
+
+    <div class="moon-stats__item">
+        <dt>
+            <svg class="moon-stats__icon" viewBox="0 0 24 24" aria-hidden="true">
+                @if (Info.IsWaxing)
+                {
+                    <path d="M12 19V5M6 11l6-6 6 6" />
+                }
+                else
+                {
+                    <path d="M12 5v14M6 13l6 6 6-6" />
+                }
+            </svg>
+            Trend
+        </dt>
+        <dd>@MoonPhaseDisplay.Trend(Info.IsWaxing)</dd>
+    </div>
+
+    <div class="moon-stats__item">
+        <dt>
+            <svg class="moon-stats__icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8" class="moon-stats__icon-fill" />
+            </svg>
+            Full Moon
+        </dt>
+        <dd>@MoonPhaseDisplay.Countdown(Info.Instant, Info.NextFullMoon)</dd>
+    </div>
+</dl>
+
+@code {
+    [Parameter, EditorRequired]
+    public required MoonPhaseInfo Info { get; set; }
+}
